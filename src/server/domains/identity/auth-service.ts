@@ -206,7 +206,7 @@ export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip?:
   const skipsLoginSms =
     hasFixedPassword &&
     (Boolean(user.driverProfile) ||
-      user.memberships.some((row) => row.company.type === "REQUESTER" || row.company.type === "SUPPLIER" || row.company.type === "PARTNER"));
+      user.memberships.some((row) => row.company.type === "REQUESTER" || row.company.type === "SUPPLIER"));
   if (isPlatformAdmin || skipsLoginSms) {
     return completeLogin(user.id, input.portal as Portal | undefined, meta);
   }

@@ -16,8 +16,6 @@ export async function dashboardFor(actor: Actor) {
       disputes,
       tickets,
       pendingRequests,
-      partners,
-      partnerRequests,
       invoices,
       orders,
     ] = await Promise.all([
@@ -33,8 +31,6 @@ export async function dashboardFor(actor: Actor) {
       prisma.dispute.count({ where: { status: { in: ["OPEN", "UNDER_REVIEW"] } } }),
       prisma.supportTicket.count({ where: { status: { in: ["OPEN", "IN_PROGRESS", "WAITING_FOR_USER"] } } }),
       prisma.procurementRequest.count({ where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } } }),
-      prisma.company.count({ where: { type: "PARTNER", deletedAt: null } }),
-      prisma.partnerShipment.count({ where: { status: { not: "DELIVERED" } } }),
       prisma.invoice.count(),
       prisma.order.count(),
     ]);
@@ -52,8 +48,6 @@ export async function dashboardFor(actor: Actor) {
         disputes,
         openTickets: tickets,
         pendingRequests,
-        partners,
-        partnerRequests,
         invoices,
         orders,
       },

@@ -98,14 +98,7 @@ export async function listDriverCompletedTrips(actor: Actor) {
   assertPermission(actor, "jobs.read");
   if (!actor.driverProfile) throw Errors.forbidden();
   const driverId = actor.driverProfile.id;
-  const [partners, jobs] = await Promise.all([
-    prisma.partnerShipment.findMany({
-      where: { driverId, status: "DELIVERED" },
-      include: partnerInclude,
-      orderBy: { deliveredAt: "desc" },
-      take: 100,
-    }),
-    prisma.transportationJob.findMany({
+  const jobs = await prisma.transportationJob.findMany({
       where: { assignedDriverId: driverId, status: { in: ["PROOF_SUBMITTED", "CONFIRMED", "COMPLETED"] } },
       orderBy: { updatedAt: "desc" },
       take: 100,
@@ -120,24 +113,8 @@ export async function listDriverCompletedTrips(actor: Actor) {
         pickupWarehouse: { select: { address: { select: { city: true } } } },
         deliveryWarehouse: { select: { address: { select: { city: true } } } },
       },
-    }),
-  ]);
-  const rows = [
-    ...partners.map((row) => ({
-      id: row.id,
-      kind: "partner" as const,
-      number: row.number,
-      title: row.brandName,
-      source: row.company.tradeName,
-      sourceKind: "طرف قرارداد",
-      from: row.warehouseName || "شورآباد",
-      to: [row.province, row.city].filter(Boolean).join("، "),
-      cargo: row.cargoType,
-      cartonCount: row.cartonCount,
-      status: row.status,
-      completedAt: (row.deliveredAt ?? row.updatedAt).toISOString(),
-    })),
-    ...jobs.map((job) => ({
+  });
+  const rows = jobs.map((job) => ({
       id: job.id,
       kind: "job" as const,
       number: job.number,
@@ -150,8 +127,7 @@ export async function listDriverCompletedTrips(actor: Actor) {
       cartonCount: null as number | null,
       status: job.status,
       completedAt: job.updatedAt.toISOString(),
-    })),
-  ];
+    }));
   return rows.sort((a, b) => (a.completedAt < b.completedAt ? 1 : -1));
 }
 

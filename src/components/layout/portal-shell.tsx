@@ -71,8 +71,6 @@ const ICONS = {
   disputes: Scale,
   tickets: LifeBuoy,
   coins: Coins,
-  partners: Building2,
-  partnerRequests: ClipboardList,
   shipments: PackageSearch,
   newShipment: PlusCircle,
 };
@@ -83,8 +81,6 @@ const ADMIN_MENU_COUNT: Record<string, string | null> = {
   drivers: "drivers",
   users: "users",
   companies: "cargoOwners",
-  partners: "partners",
-  partnerRequests: "partnerRequests",
   requests: "pendingRequests",
   jobs: "activeShipments",
   tracking: "activeShipments",
@@ -106,8 +102,6 @@ const NAV = {
     { href: "/admin/drivers", key: "drivers" as const },
     { href: "/admin/users", key: "users" as const },
     { href: "/admin/companies", key: "companies" as const },
-    { href: "/admin/partners", key: "partners" as const },
-    { href: "/admin/partner-requests", key: "partnerRequests" as const },
     { href: "/admin/requests", key: "requests" as const },
     { href: "/admin/jobs", key: "jobs" as const },
     { href: "/admin/tracking", key: "tracking" as const },
@@ -158,11 +152,6 @@ const NAV = {
     { href: "/driver/profile", key: "profile" as const },
     { href: "/driver/support", key: "support" as const },
     { href: "/driver/settings", key: "settings" as const },
-  ],
-  partner: [
-    { href: "/partner/dashboard", key: "dashboard" as const },
-    { href: "/partner/shipments", key: "shipments" as const },
-    { href: "/partner/shipments/new", key: "newShipment" as const },
   ],
 };
 
@@ -313,15 +302,13 @@ export function PortalShell({ portal, children }: { portal: keyof typeof NAV; ch
   const items = NAV[portal];
   const pinned = portal === "admin" ? items.filter((item) => item.key === "adminProfile" || item.key === "settings") : [];
   const menuItems = portal === "admin" ? items.filter((item) => item.key !== "adminProfile" && item.key !== "settings") : items;
-  const phoneShell = portal === "driver" || portal === "requester" || portal === "supplier" || portal === "admin" || portal === "partner";
+  const phoneShell = portal === "driver" || portal === "requester" || portal === "supplier" || portal === "admin";
   const dockKeys =
     portal === "driver"
       ? ["dashboard", "jobs", "activeTrip"]
       : portal === "admin"
         ? ["dashboard", "verifications", "drivers", "companies"]
-        : portal === "partner"
-          ? ["dashboard", "shipments", "newShipment"]
-          : ["dashboard", "newRequest", "jobs"];
+        : ["dashboard", "newRequest", "jobs"];
   const dock = items.filter((item) => dockKeys.includes(item.key));
   const unread = (notes.data ?? []).filter((n) => !n.readAt).length;
   const hasCoins = portal === "requester" || portal === "driver";
@@ -355,7 +342,7 @@ export function PortalShell({ portal, children }: { portal: keyof typeof NAV; ch
         </Link>
         <p className="mt-3 shrink-0 text-sm text-white/70">{me.data ? displayName : "…"}</p>
         <p className="shrink-0 text-xs text-white/40">
-          {portal === "admin" ? t.auth.admin : portal === "partner" ? "طرف قرارداد" : portal === "requester" || portal === "supplier" ? t.auth.requester : t.auth.driver}
+          {portal === "admin" ? t.auth.admin : portal === "requester" || portal === "supplier" ? t.auth.requester : t.auth.driver}
         </p>
         <nav className="portal-scroll mt-8 grid min-h-0 flex-1 content-start gap-1 overflow-y-auto pe-1">
           {menuItems.map((item) => {
@@ -489,7 +476,7 @@ export function PortalShell({ portal, children }: { portal: keyof typeof NAV; ch
                 <p className="text-sm text-muted">{t.common.empty}</p>
               ) : (
                 (notes.data ?? []).slice(0, 20).map((n) => {
-                  const href = portal === "partner" ? "/partner/shipments" : notificationHref(portal, n);
+                  const href = notificationHref(portal, n);
                   return (
                     <button
                       key={n.id}

@@ -46,7 +46,7 @@ function LoginForm() {
   const { t } = useI18n();
   const params = useSearchParams();
   const portal =
-    params.get("portal") === "DRIVER" ? "DRIVER" : params.get("portal") === "REQUESTER" ? "REQUESTER" : params.get("portal") === "PARTNER" ? "PARTNER" : null;
+    params.get("portal") === "DRIVER" ? "DRIVER" : params.get("portal") === "REQUESTER" ? "REQUESTER" : null;
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -198,17 +198,13 @@ function LoginForm() {
             <Link href="/">بازگشت به صفحه اصلی</Link>
           </Button>
           <h1 className="text-2xl font-black">
-            {challenge ? t.auth.otpTitle : portal === "DRIVER" ? "ورود راننده" : portal === "REQUESTER" ? "ورود صاحب بار" : portal === "PARTNER" ? "ورود طرف قرارداد" : t.auth.loginTitle}
+            {challenge ? t.auth.otpTitle : portal === "DRIVER" ? "ورود راننده" : portal === "REQUESTER" ? "ورود صاحب بار" : t.auth.loginTitle}
           </h1>
-          {portal === "PARTNER" && !challenge ? (
-            <p className="mt-2 text-sm text-muted">نمونه: demo1 تا demo10. رمز هر حساب همان نام کاربری است.</p>
-          ) : null}
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+          <div className="mt-4 grid grid-cols-2 gap-2 text-center text-sm">
             {(
               [
                 ["DRIVER", "راننده"],
                 ["REQUESTER", "صاحب بار"],
-                ["PARTNER", "طرف قرارداد"],
               ] as const
             ).map(([value, label]) => (
               <Link
@@ -291,7 +287,7 @@ function LoginForm() {
                 <Link href="/forgot-password" className="text-primary">
                   {t.auth.forgot}
                 </Link>
-                {portal === "PARTNER" ? <span /> : <Link href={portal === "DRIVER" ? "/register?portal=DRIVER" : portal === "REQUESTER" ? "/register?portal=REQUESTER" : "/register"}>{t.auth.noAccount}</Link>}
+                <Link href={portal === "DRIVER" ? "/register?portal=DRIVER" : portal === "REQUESTER" ? "/register?portal=REQUESTER" : "/register"}>{t.auth.noAccount}</Link>
               </div>
             </>
           )}

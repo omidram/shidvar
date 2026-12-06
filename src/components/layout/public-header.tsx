@@ -21,6 +21,7 @@ export function PublicHeader({ ink = false }: { ink?: boolean }) {
           <Link href="/#faq">{t.nav.faq}</Link>
           <Link href="/about">{t.nav.about}</Link>
           <Link href="/contact">{t.nav.contact}</Link>
+          <Link href="/shidbar">شیدبار</Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle className={ink ? "border-white/20 bg-white/10 text-white hover:text-primary" : ""} />

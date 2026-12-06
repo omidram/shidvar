@@ -1631,3 +1631,147 @@ model IdempotencyRecord {
   createdAt    DateTime @default(now())
   expiresAt    DateTime
 }
+
+model ShidbarAccount {
+  id           String           @id @default(uuid())
+  username     String           @unique
+  passwordHash String
+  role         String
+  displayName  String
+  companyName  String           @default("")
+  phone        String           @default("")
+  email        String           @default("")
+  address      String           @default("")
+  contractType String           @default("پخش مویرگی")
+  status       String           @default("ACTIVE")
+  loads        ShidbarLoad[]
+  sessions     ShidbarSession[]
+  statements   ShidbarStatement[]
+  savings      ShidbarSaving[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model ShidbarSession {
+  id        String         @id @default(uuid())
+  token     String         @unique
+  accountId String
+  account   ShidbarAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+}
+
+model ShidbarLoad {
+  id                   String         @id @default(uuid())
+  number               String         @unique
+  bijakNumber          String         @unique
+  supplierId           String
+  supplier             ShidbarAccount @relation(fields: [supplierId], references: [id])
+  invoiceNumber        String
+  brandName            String
+  storeName            String
+  cargoType            String
+  cartonCount          Int
+  cargoAmount          Decimal        @db.Decimal(18, 4)
+  province             String
+  county               String?
+  city                 String
+  warehouseName        String         @default("شورآباد")
+  bayName              String         @default("")
+  receiverName         String         @default("")
+  receiverPhone        String         @default("")
+  address              String         @default("")
+  deliveryTime         String         @default("")
+  shippingCost         Decimal        @default(0) @db.Decimal(18, 4)
+  dispatch             Json?
+  statementId          String?
+  statement            ShidbarStatement? @relation(fields: [statementId], references: [id], onDelete: SetNull)
+  receivedAt           DateTime?
+  promisedDeliveryAt   DateTime?
+  shipAt               DateTime
+  notes                String?
+  status               String         @default("REGISTERED")
+  driverName           String?
+  driverPhone          String?
+  vehiclePlate         String?
+  vehicleType          String?
+  assignmentNumber     String?
+  exitReceiptNumber    String?
+  contractType         String?
+  invoiceIssuedNumber  String?
+  invoiceIssuedAmount  Decimal?       @db.Decimal(18, 4)
+  invoiceIssuedAt      DateTime?
+  deliveryReceiptName  String?
+  deliveryReceiptPath  String?
+  warehouseReceivedAt  DateTime?
+  departedAt           DateTime?
+  arrivedAt            DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([supplierId, status])
+  @@index([status])
+  @@index([assignmentNumber])
+  @@index([exitReceiptNumber])
+  @@index([statementId])
+}
+
+model ShidbarDepot {
+  id        String         @id @default(uuid())
+  name      String
+  kind      String
+  parentId  String?
+  parent    ShidbarDepot?  @relation("DepotTree", fields: [parentId], references: [id])
+  children  ShidbarDepot[] @relation("DepotTree")
+  city      String         @default("")
+  address   String         @default("")
+  phone     String         @default("")
+  status    String         @default("ACTIVE")
+  createdAt DateTime       @default(now())
+
+  @@index([parentId])
+  @@index([kind, status])
+}
+
+model ShidbarStatement {
+  id            String         @id @default(uuid())
+  number        String         @unique
+  supplierId    String
+  supplier      ShidbarAccount @relation(fields: [supplierId], references: [id])
+  periodLabel   String
+  year          Int
+  month         Int
+  half          Int
+  status        String         @default("ISSUED")
+  shippingTotal Decimal        @db.Decimal(18, 4)
+  paidAmount    Decimal        @default(0) @db.Decimal(18, 4)
+  note          String         @default("")
+  issuedAt      DateTime       @default(now())
+  loads         ShidbarLoad[]
+
+  @@index([supplierId, year, month, half])
+}
+
+model ShidbarSaving {
+  id          String         @id @default(uuid())
+  number      String         @unique
+  supplierId  String
+  supplier    ShidbarAccount @relation(fields: [supplierId], references: [id])
+  periodLabel String
+  amount      Decimal        @db.Decimal(18, 4)
+  paidAmount  Decimal        @default(0) @db.Decimal(18, 4)
+  note        String         @default("")
+  createdAt   DateTime       @default(now())
+
+  @@index([supplierId])
+}
+
+model ShidbarInquiry {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String   @default("")
+  company   String   @default("")
+  message   String
+  createdAt DateTime @default(now())
+}

@@ -37,7 +37,7 @@ export default function CompletedTripsPage() {
   const rows = q.data ?? [];
   return (
     <div className="grid gap-4">
-      <PageHeader title={t.menu.completedTrips} description="بارهایی که مدیریت از طرف قرارداد یا صاحب بار به شما سپرده و تحویل شده‌اند." />
+      <PageHeader title={t.menu.completedTrips} description="سفرهایی که انجام داده‌اید." />
       {rows.length === 0 ? (
         <EmptyState title="هنوز سفری تمام نشده" hint="وقتی باری را تحویل دهید، همین‌جا می‌ماند." />
       ) : (
@@ -45,7 +45,7 @@ export default function CompletedTripsPage() {
           <Card key={`${trip.kind}-${trip.id}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <Link href={trip.kind === "partner" ? `/driver/partner-shipments/${trip.id}` : `/driver/jobs/${trip.id}`} className="text-lg font-bold hover:underline">
+                <Link href={`/driver/jobs/${trip.id}`} className="text-lg font-bold hover:underline">
                   {trip.title}
                   <span className="ms-2 text-sm font-normal text-muted">{trip.number}</span>
                 </Link>
@@ -63,7 +63,7 @@ export default function CompletedTripsPage() {
               {trip.cartonCount != null ? ` · ${formatNumber(trip.cartonCount)} کارتن` : ""} · تحویل {formatDate(trip.completedAt)}
             </p>
             <Button asChild variant="secondary" className="mt-4">
-              <Link href={trip.kind === "partner" ? `/driver/partner-shipments/${trip.id}` : `/driver/jobs/${trip.id}`}>{t.common.details}</Link>
+              <Link href={`/driver/jobs/${trip.id}`}>{t.common.details}</Link>
             </Button>
           </Card>
         ))

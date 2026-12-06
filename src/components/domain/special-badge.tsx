@@ -12,7 +12,7 @@ import { api, formatApiError } from "@/lib/api";
 export function SpecialBadge({ note }: { note?: string | null }) {
   return (
     <span
-      title={note || "طرف قرارداد ویژه"}
+      title={note || "حساب ویژه"}
       className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800"
     >
       <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
@@ -39,7 +39,7 @@ export function SpecialToggle({ companyId, isSpecial, note }: { companyId: strin
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-bold">برچسب ویژه</h2>
-          <p className="mt-1 text-sm text-muted">طرف قرارداد یا تأمین‌کنندهٔ مهم را با برچسب «ویژه» در فهرست‌ها مشخص کنید.</p>
+          <p className="mt-1 text-sm text-muted">صاحب بار مهم را با برچسب «ویژه» در فهرست‌ها مشخص کنید.</p>
         </div>
         {isSpecial ? <SpecialBadge note={note} /> : null}
       </div>

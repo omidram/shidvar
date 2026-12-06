@@ -87,7 +87,12 @@ async function startEmbedded(parsed: ReturnType<typeof parseDatabaseUrl>) {
     onLog: (message) => process.stdout.write(String(message)),
   });
 
-  await cluster.initialise();
+  try {
+    await cluster.initialise();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/not empty|already exists/i.test(message)) throw error;
+  }
   await cluster.start();
 
   try {
