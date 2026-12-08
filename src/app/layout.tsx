@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { APP_VERSION } from "@/lib/version";
 import "./globals.css";
 
-const vazir = Vazirmatn({
-  subsets: ["arabic", "latin"],
+const vazir = localFont({
+  src: "../fonts/Vazirmatn-Variable.woff2",
   variable: "--font-vazir",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: "100 900",
+  adjustFontFallback: false,
 });
 
 export const viewport: Viewport = {
